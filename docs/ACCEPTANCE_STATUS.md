@@ -9,7 +9,7 @@ Ngày rà soát: 10/12/2026. Đây là trạng thái theo repo và bộ CSV danh
 | Bộ CSV danh mục | Khớp các file trong `data/dm/`: 59 dân tộc, 243 quốc tịch, 15.325 địa bàn; bộ dựng địa bàn tạo 36 tỉnh/đơn vị cấp tỉnh và 3.322 xã đang hiệu lực | `tests/test_generator.py::test_geo_matches_file`; Q1/Q4 trong [QA](QA.md) |
 | Biên ngày hiệu lực DBHC | Đã sửa generator để loại dòng chưa đến ngày hiệu lực, đã hết hạn tại đúng mốc, hoặc không hoạt động; áp dụng cùng quy tắc cho dữ liệu MO_HO giả | `hgd/generator/geo.py`; `test_geo_and_mo_ho_respect_effective_date_window` |
 | Unit test không cần dịch vụ ngoài | **77 passed** với Python 3.11 và các dependency trong `requirements-test.txt` | `python -m pytest tests -q`; thời gian chạy 1m53s |
-| CI cho unit test | Đã thêm workflow chạy khi push `main` hoặc mở pull request | `.github/workflows/unit-tests.yml`; kết quả CI của commit cần được xem sau khi push |
+| CI cho unit test | Đã thêm workflow chạy khi push `main` hoặc mở pull request | `.github/workflows/unit-tests.yml`; workflow run #1 đã PASS trên [commit e1bc3c3](https://github.com/Mnn2kkk6/hgd_c360_pipeline/commit/e1bc3c39658f6a6b57055ca2429db85dffe559ea) |
 | Thiết kế cơ bản | Đã sửa thứ tự dựng pipeline và mô tả Full Load theo khoảng `MA_CD`; đã phân biệt mục tiêu hiệu năng với kết quả benchmark | [BASIC_DESIGN.md](BASIC_DESIGN.md) |
 
 Test suite có một cảnh báo `StarletteDeprecationWarning` về `httpx` trong `TestClient`; hiện không làm test thất bại.
