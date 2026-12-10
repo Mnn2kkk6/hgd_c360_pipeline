@@ -1,10 +1,13 @@
 # Kế hoạch kiểm thử
 
 ## A. Test tự động không cần Oracle (`make test` → `pytest tests`)
+
+GitHub Actions chạy bộ test này khi push lên `main` hoặc mở pull request. Trên máy phát triển có thể cài các dependency trong `requirements-test.txt`, sau đó chạy `python -m pytest tests -q`.
+
 | File | Nội dung |
 |---|---|
 | `test_reference.py` | Quy tắc ngày sinh, điện thoại, khóa tỉnh/xã, định danh, bỏ dấu; **bảng TRANSLATE trong SQL tương đương Python**; Map HIEN_HANH/SAP_NHAP/MO_HO + ưu tiên; cờ địa chỉ; lọc rồi khử trùng |
-| `test_generator.py` | 36 tỉnh/3.322 xã khớp file; MO_HO cài đúng; khóa `(MA_CD, MA_HO_GD)` duy nhất; **mọi loại cờ DQ đều xuất hiện**; tỷ lệ dòng bị lọc 1,5–4,5%; ≥ 400 công dân nhiều hộ; 10 ca "golden" |
+| `test_generator.py` | 36 tỉnh/3.322 xã khớp file; bộ dựng địa bàn và MO_HO tôn trọng biên ngày hiệu lực; khóa `(MA_CD, MA_HO_GD)` duy nhất; **mọi loại cờ DQ đều xuất hiện**; tỷ lệ dòng bị lọc 1,5–4,5%; ≥ 400 công dân nhiều hộ; 10 ca "golden" |
 | `test_api.py` | Xác thực/phân quyền, 3 tầng tra cứu, 409 kèm ứng viên, batch, tìm theo ngày sinh rút gọn, con trỏ + lag, audit |
 | `test_verify_delta.py` | Luật so khớp manifest |
 
@@ -46,4 +49,5 @@ Chạy theo thứ tự; mỗi bước có tiêu chí đạt.
 `insert` (mới hợp lệ có; mới bị lọc không có; người cũ sang hộ mới → `MA_HO_GD` mới) · `add_cccd` (có định danh, hết cờ) · `fix_xa` (xã/tỉnh đúng, hết cờ) · `fix_ngay_sinh` · `approve` (xuất hiện) · `reject` (`TRANG_THAI_DUYET=4` hoặc `TYPEID=GG` → biến mất) · `change_ma` (mã mới có `MA_SO_BHXH_CU`, mã cũ biến mất) · `delete_latest` (nhiều hộ: quay về hộ trước đó) · `delete_all` (biến mất). Các kịch bản dùng tập công dân tách biệt (`used`) để kỳ vọng không chồng chéo.
 
 ## D. Điều chưa kiểm chứng trong môi trường phát triển
-Mã Oracle (SQL/PL/SQL), Spark, Debezium, Airflow, dashboard được viết và rà soát cú pháp nhưng **chưa chạy với Oracle/Kafka thật** khi đóng gói; mục B là phần cần chạy để nghiệm thu.
+CI chỉ kiểm tra Python và test suite không cần dịch vụ ngoài. Các kịch bản T1–T16 vẫn cần chạy trên Oracle/Kafka thật; Spark, Debezium, Airflow, dashboard, phục hồi CDC và benchmark 138 triệu dòng không được xem là đạt chỉ từ unit test. Ghi lại log/lệnh/kết quả của từng kịch bản trong biên bản nghiệm thu.
+

@@ -48,6 +48,14 @@ def _int(v):
     return None if v is None else int(v)
 
 
+def _is_active_dbhc(r: dict, now: datetime) -> bool:
+    """Khớp quy tắc hiệu lực trong SQL: bắt đầu <= now, kết thúc > now."""
+    if str(r.get("TINH_TRANG")) != "1":
+        return False
+    start, end = r.get("NGAY_HIEU_LUC"), r.get("NGAY_HET_HIEU_LUC")
+    return (start is None or start <= now) and (end is None or end > now)
+
+
 def dm_rows(dm: dict[str, pd.DataFrame]) -> dict[str, list[dict]]:
     """Chuyển DataFrame -> list dict đúng kiểu để insert Oracle / dùng bản tham chiếu."""
     dantoc = [dict(ID=int(r.ID), CAN_CU=r.CAN_CU if _py(r.CAN_CU) is not None else " ", MA=r.MA,
@@ -62,7 +70,7 @@ def dm_rows(dm: dict[str, pd.DataFrame]) -> dict[str, list[dict]]:
 def inject_mo_ho(dbhc: list[dict], k: int, rng: random.Random, now: datetime) -> list[str]:
     """File thật không có trường hợp xã cũ bị tách (MO_HO). Chủ đích tạo k mã cũ giả (9xxxx) nằm trong
     MA_DBHC_SN của 2 xã mới: 2/3 số ca cùng tỉnh, 1/3 khác tỉnh. Sửa trực tiếp list `dbhc`, trả danh sách mã giả."""
-    act = [r for r in dbhc if r["NGAY_HET_HIEU_LUC"] and r["NGAY_HET_HIEU_LUC"] > now and r["MA_DBHC"] and len(r["MA_DBHC"]) == 5]
+    act = [r for r in dbhc if _is_active_dbhc(r, now) and r["MA_DBHC"] and len(r["MA_DBHC"]) == 5]
     by_t: dict[str, list[dict]] = {}
     for r in act:
         by_t.setdefault(r["MA_CHA"], []).append(r)
@@ -99,7 +107,7 @@ class Geo:
 def build_geo(dbhc: list[dict], now: datetime, mo_ho_codes: list[str] | None = None) -> Geo:
     g = Geo(mo_ho_codes=mo_ho_codes or [])
     for r in dbhc:
-        if str(r["TINH_TRANG"]) != "1" or not (r["NGAY_HET_HIEU_LUC"] is None or r["NGAY_HET_HIEU_LUC"] > now):
+        if not _is_active_dbhc(r, now):
             continue
         ma = (r["MA_DBHC"] or "").strip()
         sn = [c for c in (r["MA_DBHC_SN"] or "").split(";") if c and c != ma]
@@ -111,3 +119,4 @@ def build_geo(dbhc: list[dict], now: datetime, mo_ho_codes: list[str] | None = N
     for x in g.xa:
         g.xa_by_tinh.setdefault(x["tinh"], []).append(x)
     return g
+

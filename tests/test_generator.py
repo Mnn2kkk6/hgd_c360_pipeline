@@ -1,6 +1,6 @@
 import random
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timedelta
 from hgd.generator import geo as G
 from hgd.generator.people import SOURCE_COLS, gen_people, golden_cases
 from hgd.c360 import reference as ref
@@ -21,6 +21,32 @@ def test_geo_matches_file():
     dm = G.dm_rows(G.load_dm())
     geo = G.build_geo(dm["dbhc"], NOW)
     assert len(geo.tinh) == 36 and len(geo.xa) == 3322
+
+
+def test_geo_and_mo_ho_respect_effective_date_window():
+    active = [
+        dict(ID=1, MA_DBHC="01", MA_CHA="0003", TEN="Tỉnh đang hiệu lực", TINH_TRANG="1",
+             MA_DBHC_SN=None, NGAY_HIEU_LUC=NOW, NGAY_HET_HIEU_LUC=None),
+        dict(ID=2, MA_DBHC="01001", MA_CHA="01", TEN="Xã đang hiệu lực", TINH_TRANG="1",
+             MA_DBHC_SN=None, NGAY_HIEU_LUC=None, NGAY_HET_HIEU_LUC=NOW + timedelta(days=1)),
+        dict(ID=3, MA_DBHC="01002", MA_CHA="01", TEN="Xã bắt đầu trong tương lai", TINH_TRANG="1",
+             MA_DBHC_SN=None, NGAY_HIEU_LUC=NOW + timedelta(seconds=1), NGAY_HET_HIEU_LUC=None),
+        dict(ID=4, MA_DBHC="01003", MA_CHA="01", TEN="Xã hết hiệu lực tại mốc hiện tại", TINH_TRANG="1",
+             MA_DBHC_SN=None, NGAY_HIEU_LUC=None, NGAY_HET_HIEU_LUC=NOW),
+        dict(ID=5, MA_DBHC="01004", MA_CHA="01", TEN="Xã không hoạt động", TINH_TRANG="0",
+             MA_DBHC_SN=None, NGAY_HIEU_LUC=None, NGAY_HET_HIEU_LUC=None),
+    ]
+
+    geo = G.build_geo(active, NOW)
+    assert set(geo.tinh) == {"01"}
+    assert [x["ma"] for x in geo.xa] == ["01001"]
+
+    # MO_HO chỉ được gắn lên các xã đang hiệu lực, không gắn lên mã tương lai/hết hạn.
+    active.append(dict(ID=6, MA_DBHC="01005", MA_CHA="01", TEN="Xã đang hiệu lực 2", TINH_TRANG="1",
+                       MA_DBHC_SN=None, NGAY_HIEU_LUC=None, NGAY_HET_HIEU_LUC=None))
+    code = G.inject_mo_ho(active, 1, random.Random(5), NOW)[0]
+    targets = [r["MA_DBHC"] for r in active if code in (r["MA_DBHC_SN"] or "").split(";")]
+    assert set(targets) == {"01001", "01005"}
 
 
 def test_mo_ho_injected_and_detected():
@@ -76,3 +102,4 @@ def test_golden_expectations():
     assert i["SO_DIEN_THOAI"] == "0912345678" and i["QUOC_TICH_MA"] == "VN" and "DAN_TOC_KHONG_MAP" in i["DQ_FLAGS"]
     j = c["0133000007"]
     assert j["MA_XA"] == "00004" and j["SO_DIEN_THOAI"] == "0912345678" and "KHONG_SO_DINH_DANH" in j["DQ_FLAGS"]
+

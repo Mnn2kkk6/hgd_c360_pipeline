@@ -409,7 +409,7 @@ Các endpoint hiện có:
 | GET | /api/v1/ca-nhan/thay-doi?cursor=...&limit=... | Lấy danh sách thay đổi theo cursor (SYNC_DATE, ID) và độ trễ an toàn |
 | GET | /health | Kiểm tra trạng thái API |
 
-Các endpoint nghiệp vụ yêu cầu header **X-API-Key**. API key được lưu dưới dạng SHA-256 hash trong database; scope có thể giới hạn theo **lookup**, **batch**, **search**, **changes**. Các đường dẫn cũ `/api/v1/ca-nhan/batch`, `/api/v1/ca-nhan?ho_ten=...` và `/api/v1/thay-doi` vẫn hoạt động như alias tương thích ngược. Xem ví dụ gọi API và checklist nghiệm thu tại [docs/WEEK3_COMPLETION.md](docs/WEEK3_COMPLETION.md).
+Các endpoint nghiệp vụ yêu cầu header **X-API-Key**. API key được lưu dưới dạng SHA-256 hash trong database; scope có thể giới hạn theo **lookup**, **batch**, **search**, **changes**. Các đường dẫn cũ `/api/v1/ca-nhan/batch`, `/api/v1/ca-nhan?ho_ten=...` và `/api/v1/thay-doi` vẫn hoạt động như alias tương thích ngược. Xem kịch bản API trong [docs/TEST_PLAN.md](docs/TEST_PLAN.md) và trạng thái nghiệm thu trong [docs/ACCEPTANCE_STATUS.md](docs/ACCEPTANCE_STATUS.md).
 
 ### 5.2. Dashboard BI
 
@@ -518,7 +518,7 @@ Kịch bản tích hợp cần chạy cùng Oracle và Kafka được mô tả t
 | [Review Response](docs/REVIEW_RESPONSE.md) | Các góp ý review và cách xử lý trong code |
 | [Test Plan](docs/TEST_PLAN.md) | Kịch bản kiểm thử, ca golden và tiêu chí đạt |
 | [BI Guide](docs/BI_GUIDE.md) | Nguồn dữ liệu và hướng dẫn kết nối công cụ BI |
-| [Week 3 Completion](docs/WEEK3_COMPLETION.md) | Đối soát, Dashboard BI, API chuẩn và checklist nghiệm thu Tuần 3 |
+| [Acceptance Status](docs/ACCEPTANCE_STATUS.md) | Kết quả tự kiểm và các bước còn cần nghiệm thu |
 | [Operations](docs/OPERATIONS.md) | Xử lý sự cố, giám sát và lưu ý hiệu năng |
 
 ## 10. Lưu ý và giới hạn
@@ -535,3 +535,4 @@ Kịch bản tích hợp cần chạy cùng Oracle và Kafka được mô tả t
 <img width="1900" height="946" alt="Screenshot 2026-11-13 145147" src="https://github.com/user-attachments/assets/abdde8ca-8577-49bf-8e26-60df02e35e1d" />
 <img width="1919" height="644" alt="Screenshot 2026-11-13 145227" src="https://github.com/user-attachments/assets/7a5596ad-f394-46ab-9ab1-00f7dfb00d89" />
 <img width="1918" height="939" alt="Screenshot 2026-11-13 145214" src="https://github.com/user-attachments/assets/8fca3b64-4850-47d6-a25d-f1fdba01fd0b" />
+
